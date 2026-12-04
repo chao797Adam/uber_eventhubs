@@ -201,11 +201,46 @@ dp.create_auto_cdc_flow(
 )
 ```
 
-### Data quality expectations
+### Data Quality Expectations and Initial Load Recovery
 
-Expectations are defined on Gold source views to validate critical identifiers and sequencing attributes and monitor selected fact attributes. A successful pipeline run alone does not prove that every record passed its expectations.
+Expectations are defined on Gold source views to validate critical identifiers and sequencing attributes and monitor selected fact attributes.
 
-During initial development, null city timestamps prevented location records from passing validation. Populating the Bronze timestamps and selectively refreshing the affected Silver and Gold tables resolved the initial-load issue. Subsequent SCD2 testing uses normal incremental execution, not full refresh.
+#### Initial Issue
+
+During the initial pipeline execution, the pipeline completed successfully, but `uber.gold.dim_location` contained no records.
+
+The root cause was that `city_updated_at` contained NULL values, causing location records to fail the data quality expectations required for AUTO CDC sequencing.
+
+#### Resolution
+
+1. Populated the missing `updated_at` values in the Bronze `map_cities` table.
+
+   ```sql
+   UPDATE uber.bronze.map_cities
+   SET updated_at = current_timestamp()
+   WHERE updated_at IS NULL;
+   ```
+
+2. Executed a normal pipeline refresh. However, existing Silver records retained their original NULL timestamps because static reference table changes do not automatically reprocess previously consumed streaming records.
+
+3. Performed a selective Full Refresh of `silver_obt` and the affected downstream Gold tables.
+
+4. Verified that `dim_location` successfully contained all 10 initial city records.
+
+#### Validation Results
+
+| Execution Stage | Result |
+|---|---|
+| Initial pipeline execution | Successful |
+| Initial location validation | Failed due to NULL timestamps |
+| Bronze timestamp correction | Successful |
+| Normal incremental refresh | Existing Silver records unchanged |
+| Selective Full Refresh | Successful |
+| Initial location dimension | 10 records |
+
+This demonstrates that a successful pipeline execution does not necessarily guarantee data quality or completeness.
+
+The Full Refresh was performed only to recover the initial load. All subsequent SCD Type 2 validations were performed using normal incremental execution to preserve historical versions.
 
 ### Full pipeline lineage
 
