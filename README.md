@@ -43,10 +43,10 @@ flowchart TB
 
     H --> I["Data Quality and Validation<br/>Expectations - Referential Integrity<br/>SCD2 Fan-out Prevention"]
 
-    style F fill:#CD7F32,stroke:#A65D21,color:#fff
-    style G fill:#C0C0C0,stroke:#808080,color:#222
-    style H fill:#FFD700,stroke:#B8860B,color:#222
-    style I fill:#DCEFE2,stroke:#609B72,color:#222
+    style F fill:#E8DED3,stroke:#A68B73,color:#493B30
+    style G fill:#E8ECF0,stroke:#94A3B8,color:#334155
+    style H fill:#F3E8C8,stroke:#B8A05D,color:#59491F
+    style I fill:#E2EDE5,stroke:#86A58D,color:#355440
 ```
 
 ### Architecture Highlights
