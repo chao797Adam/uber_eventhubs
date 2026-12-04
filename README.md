@@ -221,7 +221,7 @@ The root cause was that `city_updated_at` contained NULL values, causing locatio
    WHERE updated_at IS NULL;
    ```
 
-2. Executed a normal pipeline refresh. However, existing Silver records retained their original NULL timestamps because static reference table changes do not automatically reprocess previously consumed streaming records.
+2. Executed a normal pipeline refresh. However, streaming checkpoints tracked the previously processed ride records, and changes to the static `map_cities` table did not trigger their reprocessing. Consequently, existing Silver records retained their original NULL timestamps.
 
 3. Performed a selective Full Refresh of `silver_obt` and the affected downstream Gold tables.
 
