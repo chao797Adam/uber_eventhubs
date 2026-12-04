@@ -143,7 +143,7 @@ FROM uber.silver.silver_obt;
 
 Both tables contained **2,007 rows** at this validation stage. The screenshot was captured before the OBT was moved from the Bronze schema to the Silver schema; the query above uses the final location.
 
-![Silver OBT data validation](assets/silver_obt_data_validation.webp)
+![Silver OBT data validation](assets/silver_obt_data_validation.png)
 
 ## 6. Gold — Star Schema and AUTO CDC
 
@@ -192,7 +192,7 @@ During initial development, null city timestamps prevented location records from
 
 ### Full pipeline lineage
 
-![Full Lakeflow pipeline lineage](assets/full_lineage.webp)
+![Full Lakeflow pipeline lineage](assets/full_lineage.png)
 
 The graph shows the streaming source, historical append flow, six mapping tables, Silver OBT and all seven Gold targets, with no displayed pipeline errors or warnings.
 
@@ -228,7 +228,7 @@ ORDER BY pickup_city_id, city_updated_at;
 | 5 | Phoenix | 198 |
 | 5 | Phoenix Updated | 1 |
 
-![Silver incremental validation](assets/scd2_silver_incremental_validation.webp)
+![Silver incremental validation](assets/scd2_silver_incremental_validation.png)
 
 Four newly enriched rides carry the updated city names, while existing rides retain their original attributes.
 
@@ -241,7 +241,7 @@ WHERE pickup_city_id IN (4, 5)
 ORDER BY pickup_city_id, __START_AT;
 ```
 
-![SCD2 history validation](assets/scd2_validation.webp)
+![SCD2 history validation](assets/scd2_validation.png)
 
 Both Houston and Phoenix have two versions. The original versions are closed at the new sequence timestamp (`2026-12-04 13:58:48.905 UTC`), and the updated versions have `__END_AT IS NULL`. This confirms incremental SCD2 history preservation for the two tested cities.
 
@@ -256,7 +256,7 @@ LEFT JOIN uber.gold.dim_location l
     ON f.pickup_city_id = l.pickup_city_id;
 ```
 
-![SCD2 fan-out validation](assets/gold_scd2_fan_out_validation.webp)
+![SCD2 fan-out validation](assets/gold_scd2_fan_out_validation.png)
 
 The join returned 2,437 rows instead of 2,018. The additional 419 rows would inflate additive measures if aggregated without correction.
 
@@ -313,7 +313,7 @@ SELECT
 FROM joined;
 ```
 
-![Gold star schema join validation](assets/gold_star_schema_join_validation.webp)
+![Gold star schema join validation](assets/gold_star_schema_join_validation.png)
 
 | Validation | Result | Status |
 |---|---:|---|
